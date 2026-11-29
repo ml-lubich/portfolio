@@ -165,8 +165,8 @@ export function makeWireGradientMaterial(pull: PullUniforms, opacity: number, is
       varying vec3 vMvPos;
       varying vec3 vPos;
       void main() {
-        // Phone shader needs real depth contrast; keep the light palette dark
-        // enough to read on the pale hero without changing desktop materials.
+        // Crisp 3D wireframe shading is mobile-only: add depth on phones while
+        // keeping the light palette dark enough to read on a pale hero.
         vec3 deepGrey    = uLightTheme > 0.5 ? vec3(0.07, 0.08, 0.10) : vec3(0.25, 0.28, 0.35);
         vec3 midGrey     = uLightTheme > 0.5 ? vec3(0.16, 0.18, 0.22) : vec3(0.55, 0.58, 0.65);
         vec3 lightGrey   = uLightTheme > 0.5 ? vec3(0.28, 0.31, 0.36) : vec3(0.82, 0.85, 0.90);
