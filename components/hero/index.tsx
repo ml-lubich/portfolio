@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import dynamic from "next/dynamic"
-import { ArrowDown } from "lucide-react"
+import { ArrowDown, Move3D } from "lucide-react"
 import { BackgroundOrbs } from "@/components/background-orbs"
 import { ParticleCanvas } from "./particle-canvas"
 import { RoleRotator, HeroTagline, HeroSubtitle, HERO_NAME_REVEAL } from "./role-rotator"
@@ -122,6 +122,7 @@ const BRAIN_FADE_MS = Math.round(HERO_NAME_REVEAL.durationMs * 1.12) + 80
 
 export function Hero() {
   const mobilePerformanceMode = useMobilePerformanceMode()
+  const [touchRotateEnabled, setTouchRotateEnabled] = useState(false)
   const idleBrain = useDeferBrain(mobilePerformanceMode)
   /** Brain mounts only after the idle/timeout signal — never tied to name reveal —
    *  so the rest of the hero is fully painted and interactive before Three.js loads. */
@@ -230,13 +231,17 @@ export function Hero() {
                   chat button. min(420px,50svh) holds the mesh at ~0.345 of
                   the viewport — the reference's ratio — on both tall and
                   short handsets instead of drifting 0.31→0.44. */}
-              <div className="hero-brain-underlay h-full shrink-0 max-sm:w-full sm:aspect-[6/5]">
+              <div
+                className="hero-brain-underlay relative h-full shrink-0 max-sm:w-full sm:aspect-[6/5]"
+                data-touch-rotate={touchRotateEnabled}
+              >
                 {showBrain ? (
                   <div className="h-full w-full">
                     <Brain3D
                       className="h-full w-full pointer-events-auto"
                       revealGate={brainRevealGate}
                       fadeDurationMs={BRAIN_FADE_MS}
+                      isMobile={mobilePerformanceMode}
                     />
                   </div>
                 ) : (
@@ -246,6 +251,18 @@ export function Hero() {
                 )}
               </div>
             </HeroScrollLayer>
+
+            {mobilePerformanceMode && showBrain && (
+              <button
+                type="button"
+                className="touch-rotate-control pointer-events-auto absolute bottom-3 right-3 z-[3] hidden min-h-11 items-center gap-2 rounded-full border border-white/20 bg-black/65 px-3 text-xs text-white shadow-lg backdrop-blur-sm"
+                aria-pressed={touchRotateEnabled}
+                onClick={() => setTouchRotateEnabled((enabled) => !enabled)}
+              >
+                <Move3D className="h-4 w-4" aria-hidden />
+                {touchRotateEnabled ? "Done rotating" : "Drag to rotate"}
+              </button>
+            )}
 
             {/* Centre wash — only the name / role / tagline are drawn over the
                 mesh now, and those carry their own ink halo (.hero-copy-halo

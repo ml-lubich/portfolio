@@ -10,7 +10,7 @@ import {
   getBrainOrbViewportTier,
 } from "./constants"
 import { useTheme } from "next-themes"
-import { createPullUniforms, injectPull, makeOrbMaterial } from "./materials"
+import { createPullUniforms, injectPull, makeOrbMaterial, makeWireGradientMaterial } from "./materials"
 import { NeuralOrbs } from "./neural-orbs"
 import { hexNum } from "@/lib/theme"
 import { subscribeWidthResize } from "@/lib/viewport-resize"
@@ -40,6 +40,7 @@ export function BrainWireframe({ isMobile = false }: { isMobile?: boolean }) {
   const isLight = resolvedTheme === "light"
 
   const material = React.useMemo(() => {
+    if (isMobile) return makeWireGradientMaterial(pull, isLight ? 0.94 : 0.78, isLight)
     const m = new THREE.LineBasicMaterial({
       color: isLight ? hexNum.wireBaseLight : hexNum.wireBase,
       transparent: true,
@@ -54,7 +55,7 @@ export function BrainWireframe({ isMobile = false }: { isMobile?: boolean }) {
     })
     injectPull(m, pull)
     return m
-  }, [pull, isLight])
+  }, [pull, isLight, isMobile])
 
   const glowMaterial = React.useMemo(() => {
     const m = new THREE.LineBasicMaterial({

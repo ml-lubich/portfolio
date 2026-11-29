@@ -65,9 +65,13 @@ describe("hero brain stage sizing", () => {
     expect(boxLine, "vw-wide boxes are how the scroll trap shipped").not.toMatch(/max-sm:w-\[min\(\d+vw/)
   })
 
-  it("touches never reach the brain canvas on a coarse pointer (the scroll trap)", () => {
-    const block = /@media \(pointer: coarse\) \{[\s\S]*?\.hero-brain-underlay[\s\S]*?\}/.exec(css)?.[0] ?? ""
-    expect(block, "pointer-events: none on coarse pointers, !important over the utility").toMatch(/pointer-events: none !important/)
+  it("keeps coarse-pointer scrolling by default and opts into touch rotation explicitly", () => {
+    const block = /@media \(pointer: coarse\) \{[\s\S]*?\.hero-brain-underlay canvas[\s\S]*?\n\}/.exec(css)?.[0] ?? ""
+    expect(block).toMatch(/pointer-events: none !important/)
+    expect(block).toMatch(/touch-action: pan-y !important/)
+    expect(css).toMatch(/\.hero-brain-underlay\[data-touch-rotate="true"\] canvas[\s\S]*?pointer-events: auto !important;[\s\S]*?touch-action: none !important/)
+    expect(hero).toMatch(/data-touch-rotate=\{touchRotateEnabled\}/)
+    expect(hero).toMatch(/aria-pressed=\{touchRotateEnabled\}/)
   })
 
   it("keeps the nav-clearance top padding on the section", () => {

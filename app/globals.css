@@ -4806,12 +4806,9 @@ article .blog-prose b a[href],
    body copy. These wash harder and reach wider so the type keeps its contrast
    without shrinking the brain back down. Phone only — sm+ is untouched.
 
-   Also hands vertical scrolling back to the browser. OrbitControls stamps
-   touch-action:none on its canvas when it connects, so on a handset every
-   swipe that starts on the brain — which is now most of the screen — rotates
-   the mesh instead of scrolling the page. `pan-y` keeps horizontal drag for
-   the controls, and !important is required because OrbitControls rewrites the
-   inline style itself on connect. */
+   Normal touch remains available to page scrolling. The small "Drag to rotate"
+   control deliberately switches the canvas into an interaction mode; only
+   then does OrbitControls own the touch gesture. */
 @media (max-width: 639px) {
   :root {
     --hero-scrim: radial-gradient(ellipse 76% 40% at 50% 44%, rgba(6,8,14,0.56) 0%, rgba(6,8,14,0.44) 54%, rgba(6,8,14,0.19) 78%, transparent 92%),
@@ -4830,22 +4827,28 @@ article .blog-prose b a[href],
     --hero-stage-scrim: radial-gradient(ellipse 84% 54% at 50% 48%, rgba(250,251,253,0.34) 0%, rgba(250,251,253,0.24) 50%, rgba(250,251,253,0.08) 76%, transparent 92%);
   }
 
-  .hero-brain-underlay canvas {
-    touch-action: pan-y !important;
-  }
 }
 
-/* On a real handset `touch-action: pan-y` was not enough: OrbitControls still
-   received the touch pointer events and iOS still trapped the swipe, so the
-   owner could not scroll past the hero. On coarse pointers the brain is a
-   picture — touches never reach the canvas at all, the page scrolls, and the
-   mesh keeps its idle orbit. Drag-to-rotate and the pointer tilt are fine-
-   pointer features. `!important` because the wrapper carries
-   `pointer-events-auto` as a utility. */
+/* Coarse pointers scroll the page by default. The explicit rotate toggle opts
+   the canvas into touch capture; the button stays outside the aria-hidden
+   canvas layer and can turn capture back off. */
 @media (pointer: coarse) {
-  .hero-brain-underlay,
-  .hero-brain-underlay * {
+  .hero-brain-underlay canvas {
     pointer-events: none !important;
+    touch-action: pan-y !important;
+  }
+
+  .hero-brain-underlay[data-touch-rotate="true"] canvas {
+    pointer-events: auto !important;
+    touch-action: none !important;
+  }
+
+  .touch-rotate-control {
+    display: inline-flex;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
   }
 }
 

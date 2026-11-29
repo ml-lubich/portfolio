@@ -124,12 +124,13 @@ export function makeOrbMaterial(pull?: PullUniforms) {
 
 /* ── Gradient wireframe material (dark→white + depth + rim glow) ──── */
 
-export function makeWireGradientMaterial(pull: PullUniforms, opacity: number) {
+export function makeWireGradientMaterial(pull: PullUniforms, opacity: number, isLight = false) {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     uniforms: {
       uOpacity: { value: opacity },
+      uLightTheme: { value: isLight ? 1 : 0 },
       uPullPoint: pull.uPullPoint,
       uPullStrength: pull.uPullStrength,
       uPullRadius: pull.uPullRadius,
@@ -159,15 +160,17 @@ export function makeWireGradientMaterial(pull: PullUniforms, opacity: number) {
     `,
     fragmentShader: /* glsl */ `
       uniform float uOpacity;
+      uniform float uLightTheme;
       varying float vGrad;
       varying vec3 vMvPos;
       varying vec3 vPos;
       void main() {
-        // Crisp 3D wireframe shading — bright white front lines with subtle depth
-        vec3 deepGrey    = vec3(0.25, 0.28, 0.35);
-        vec3 midGrey     = vec3(0.55, 0.58, 0.65);
-        vec3 lightGrey   = vec3(0.82, 0.85, 0.90);
-        vec3 brightWhite = vec3(0.98, 0.99, 1.00);
+        // Phone shader needs real depth contrast; keep the light palette dark
+        // enough to read on the pale hero without changing desktop materials.
+        vec3 deepGrey    = uLightTheme > 0.5 ? vec3(0.07, 0.08, 0.10) : vec3(0.25, 0.28, 0.35);
+        vec3 midGrey     = uLightTheme > 0.5 ? vec3(0.16, 0.18, 0.22) : vec3(0.55, 0.58, 0.65);
+        vec3 lightGrey   = uLightTheme > 0.5 ? vec3(0.28, 0.31, 0.36) : vec3(0.82, 0.85, 0.90);
+        vec3 brightWhite = uLightTheme > 0.5 ? vec3(0.42, 0.45, 0.50) : vec3(0.98, 0.99, 1.00);
 
         // Multi-stop gradient for realistic 3D depth
         vec3 color;
@@ -181,14 +184,14 @@ export function makeWireGradientMaterial(pull: PullUniforms, opacity: number) {
 
         // Depth-based brightness (closer to camera = bright white)
         float depth = -vMvPos.z;
-        float df = smoothstep(4.5, 1.2, depth);
+        float df = 1.0 - smoothstep(1.2, 4.5, depth);
         color *= 0.50 + 0.50 * df;
 
         // Clean white rim specular
         vec3 viewDir = normalize(-vMvPos);
         vec3 posDir  = normalize(vPos);
         float rim = pow(1.0 - abs(dot(viewDir, posDir)), 2.5);
-        color += vec3(0.08, 0.12, 0.15) * rim;
+        color += (uLightTheme > 0.5 ? vec3(0.01, 0.02, 0.03) : vec3(0.08, 0.12, 0.15)) * rim;
 
         gl_FragColor = vec4(color, uOpacity);
       }

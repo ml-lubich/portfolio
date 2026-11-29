@@ -197,7 +197,7 @@ export function Brain3D({
     let raf0: number | undefined
     let raf1: number | undefined
 
-    getBrainBinPromise()
+    getBrainBinPromise(isMobile)
       .then(() => {
         if (cancelled) return
         raf0 = requestAnimationFrame(() => {
@@ -216,7 +216,7 @@ export function Brain3D({
       if (raf0 !== undefined) cancelAnimationFrame(raf0)
       if (raf1 !== undefined) cancelAnimationFrame(raf1)
     }
-  }, [])
+  }, [isMobile])
 
   React.useEffect(() => {
     if (geometryCommitted && revealGate) setVisible(true)
