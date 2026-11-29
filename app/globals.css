@@ -4833,6 +4833,18 @@ article .blog-prose b a[href],
    the canvas into touch capture; the button stays outside the aria-hidden
    canvas layer and can turn capture back off. */
 @media (pointer: coarse) {
+  .hero-brain-underlay > div,
+  .hero-brain-underlay > div > div,
+  .hero-brain-underlay > div > div > div {
+    pointer-events: none !important;
+  }
+
+  .hero-brain-underlay[data-touch-rotate="true"] > div,
+  .hero-brain-underlay[data-touch-rotate="true"] > div > div,
+  .hero-brain-underlay[data-touch-rotate="true"] > div > div > div {
+    pointer-events: auto !important;
+  }
+
   .hero-brain-underlay canvas {
     pointer-events: none !important;
     touch-action: pan-y !important;

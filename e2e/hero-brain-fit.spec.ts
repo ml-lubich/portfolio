@@ -213,6 +213,10 @@ test.describe(`phone ${vp.width}x${vp.height}`, () => {
   test("brain fills the phone hero without stealing the scroll", async ({ page }) => {
     await waitForTelemetry(page)
 
+    const rotate = page.getByRole("button", { name: "Drag to rotate" })
+    await expect(rotate, "the touch rotation control is visible and accessible").toBeVisible()
+    await expect(rotate).toHaveAttribute("aria-pressed", "false")
+
     const box = await readBbox(page)
     const share = (box.b - box.t) / vp.height
 
@@ -244,6 +248,17 @@ test.describe(`phone ${vp.width}x${vp.height}`, () => {
       .first()
       .evaluate((el) => getComputedStyle(el).touchAction)
     expect(touchAction, "vertical swipes over the brain must scroll the page").toBe("pan-y")
+
+    const canvas = page.locator(".hero-brain-underlay canvas").first()
+    await rotate.click()
+    const finishRotate = page.getByRole("button", { name: "Done rotating" })
+    await expect(finishRotate).toHaveAttribute("aria-pressed", "true")
+    await expect(canvas).toHaveCSS("pointer-events", "auto")
+    await expect(canvas).toHaveCSS("touch-action", "none")
+    await finishRotate.click()
+    await expect(rotate).toHaveAttribute("aria-pressed", "false")
+    await expect(canvas).toHaveCSS("pointer-events", "none")
+    await expect(canvas).toHaveCSS("touch-action", "pan-y")
 
     // And prove the page actually moves, rather than trusting the declaration.
     await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" as ScrollBehavior }))
