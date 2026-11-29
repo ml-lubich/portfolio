@@ -45,10 +45,9 @@ async function loadBrainBin(url: string): Promise<BrainData> {
   }
 }
 
-/** Same mesh as desktop, further decimated (scripts/pack-brain-mobile.js) — a measurably
- *  lighter asset for mobile, not just the desktop one shown later. */
+/** The mobile mesh stays full fidelity; the reduced mesh broke strand continuity. */
 const DESKTOP_BIN_URL = "/brain.bin"
-const MOBILE_BIN_URL = "/brain-mobile.bin"
+const MOBILE_BIN_URL = DESKTOP_BIN_URL
 
 /** One in-flight fetch per variant so Canvas shell and wireframe share one network + parse pass. */
 const brainBinPromises = new Map<string, Promise<BrainData>>()
