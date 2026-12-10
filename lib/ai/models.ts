@@ -33,8 +33,9 @@
  * HTTP handlers and a small fixed set of config names) so /status can import
  * the same list instead of duplicating it. */
 export const MODELS = [
+    "meta/muse-ember-1.1:free",
+    "recursive/flint-v1.1:free",
     "google/gemma-4-26b-a4b-it:free",
-    "cohere/north-mini-code:free",
     "mistralai/mistral-nemo",
     "openai/gpt-oss-20b",
     "meta-llama/llama-3.1-8b-instruct",
