@@ -340,29 +340,11 @@ describe("MLBot model roster", () => {
         modelsSrc.slice(modelsSrc.indexOf("const MODELS"), modelsSrc.indexOf("] as const")),
     )
 
-    /* Free-first, replacing a fastest-first order that led with a paid model:
-     * a portfolio chat should cost nothing to run by default, and the paid tier
-     * is a backstop for when the free one 429s. Ordering and lab-diversity are
-     * asserted in __tests__/ai-model-slugs.test.ts, which also checks the slugs
-     * still exist upstream; this only pins the free-first policy itself. */
-    it("leads with free models and keeps a paid backstop behind them", () => {
+    /* The roster test also checks live pricing and tool support. */
+    it("uses only models that cannot incur charges", () => {
         const ids = [...models.matchAll(/"([^"]+\/[^"]+)"/g)].map((m) => m[1])
         expect(ids.length).toBeGreaterThanOrEqual(2)
-        expect(ids[0].endsWith(":free"), `cascade leads with a paid model: ${ids[0]}`).toBe(true)
-        expect(ids.some((i) => !i.endsWith(":free"))).toBe(true)
-    })
-
-    /* The backstop is picked for still being there in six months, not for being
-     * cheapest this week. Every paid entry is an open-weight model served by
-     * several providers, so one host withdrawing does not retire the slug —
-     * which is how `openai/gpt-oss-20b:free` died and took the bot with it. */
-    it("backstops with open-weight models rather than single-host proprietary ones", () => {
-        const ids = [...models.matchAll(/"([^"]+\/[^"]+)"/g)].map((m) => m[1])
-        const paid = ids.filter((i) => !i.endsWith(":free"))
-        expect(paid.length).toBeGreaterThan(0)
-        for (const id of paid) {
-            expect(id).toMatch(/^(mistralai|meta-llama|openai\/gpt-oss|qwen|deepseek|z-ai|moonshotai|inclusionai|google\/gemma)/)
-        }
+        expect(ids.every((id) => id.endsWith(":free") || id === "openrouter/free")).toBe(true)
     })
 
     it("streams rather than waiting for the whole reply", () => {

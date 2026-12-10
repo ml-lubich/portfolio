@@ -1,95 +1,36 @@
 import { describe, expect, it } from "vitest"
 import { MODELS } from "@/lib/ai/models"
 
-/**
- * MLBot went dead in production with:
- *
- *   openai/gpt-oss-20b:free: 404 {"error":{"message":"This model is
- *   unavailable for free. The paid version is available now - use this slug
- *   instead: openai/gpt-oss-20b"}}
- *
- * OpenRouter retired the `:free` variant. Nothing in the repo referenced a
- * missing file or a bad type, so every local gate stayed green while the
- * last-resort net in the cascade was a 404. The cascade only helps if its
- * entries still exist.
- *
- * Network-gated the way links.test.ts is: these run locally and in the git
- * hooks, and skip inside the Vercel build so a third-party API having a bad
- * minute cannot block an unrelated deploy.
- */
 const NETWORK_GATED = Boolean(process.env.VERCEL)
+const FREE_MODELS = ["meta/muse-ember-1.1:free", "openrouter/free"]
 
-describe("chat model cascade", () => {
-  const models: string[] = [...MODELS]
-
-  it("declares a cascade, not a single point of failure", () => {
-    expect(models.length).toBeGreaterThanOrEqual(2)
+describe("free-only chat model cascade", () => {
+  it("uses only the verified zero-cost roster", () => {
+    expect([...MODELS]).toEqual(FREE_MODELS)
   })
 
   it("has no duplicate entries", () => {
-    expect(new Set(models).size).toBe(models.length)
-  })
-
-  it("keeps at least one free model as a last resort", () => {
-    expect(models.some((m) => m.endsWith(":free"))).toBe(true)
-  })
-
-  /* Free-first is the owner's call, traded against first-token latency — the
-   * rationale is on the MODELS comment. Assert the shape so a later "just move
-   * the fast one up" has to argue with a failing test. */
-  it("tries every free model before spending money", () => {
-    const firstPaid = models.findIndex((m) => !m.endsWith(":free"))
-    const lastFree = models.map((m) => m.endsWith(":free")).lastIndexOf(true)
-    expect(firstPaid, "no paid backstop behind the free tier").toBeGreaterThan(0)
-    expect(lastFree).toBeLessThan(firstPaid)
-  })
-
-  it("backstops the free tier with paid models, so a free 429 is not the end", () => {
-    expect(models.filter((m) => !m.endsWith(":free")).length).toBeGreaterThanOrEqual(2)
-  })
-
-  /* Every paid backstop is open-weight and served by several providers. A
-   * single-host proprietary model is one business decision away from being the
-   * retired slug that took the bot down last time. */
-  it("draws each entry from a different lab", () => {
-    const labs = models.map((m) => m.split("/")[0])
-    expect(new Set(labs).size).toBe(labs.length)
-  })
-
-  it("excludes a model that answered a lookup without calling the tool", () => {
-    // nex-n2.5-pro:free claimed the resume card was on screen having never
-    // called get_resume. Fabricating a tool result is worse than being slow.
-    for (const m of models) expect(m).not.toMatch(/nex-n2\.5-pro/)
-  })
-
-  it("excludes models that stream reasoning as ordinary content", () => {
-    // These leak the system prompt into the panel; reasoning.exclude does not
-    // stop them, so they are barred regardless of capability.
-    for (const m of models) {
-      expect(m).not.toMatch(/nemotron-3\.5-lightning|nemotron-3-super/)
-    }
+    expect(new Set(MODELS).size).toBe(MODELS.length)
   })
 
   it.skipIf(NETWORK_GATED)(
-    "every declared model still exists upstream and supports tools",
+    "every declared model supports tools and has zero input/output pricing",
     async () => {
       const res = await fetch("https://openrouter.ai/api/v1/models")
       expect(res.ok, `OpenRouter catalogue fetch: ${res.status}`).toBe(true)
       const catalogue = (await res.json()).data as Array<{
         id: string
+        pricing?: { prompt?: string; completion?: string }
         supported_parameters?: string[]
       }>
-      const byId = new Map(catalogue.map((m) => [m.id, m]))
+      const byId = new Map(catalogue.map((model) => [model.id, model]))
 
-      for (const id of models) {
+      for (const id of MODELS) {
         const entry = byId.get(id)
-        expect(entry, `${id} is not in the OpenRouter catalogue (retired slug?)`).toBeDefined()
-        // The cascade calls tools; a model without them answers, then fails the
-        // moment it needs to look anything up.
-        expect(
-          entry!.supported_parameters ?? [],
-          `${id} does not advertise tool support`,
-        ).toContain("tools")
+        expect(entry, `${id} is not in the OpenRouter catalogue`).toBeDefined()
+        expect(entry!.supported_parameters ?? []).toContain("tools")
+        expect(Number(entry!.pricing?.prompt), `${id} prompt cost`).toBe(0)
+        expect(Number(entry!.pricing?.completion), `${id} completion cost`).toBe(0)
       }
     },
     30_000,

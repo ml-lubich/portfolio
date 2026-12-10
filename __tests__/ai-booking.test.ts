@@ -80,11 +80,8 @@ describe("model cascade", () => {
     const route = read("app/api/chat/route.ts")
     const modelsSrc = read("lib/ai/models.ts")
 
-    /* Was ordered by measured latency, leading with a paid model. Now free
-     * first: a portfolio chat should cost nothing to run by default, and the
-     * paid tier only catches a free 429. The trade is real — free models are
-     * the slow ones — and it is written out on the MODELS comment. Ordering
-     * and lab diversity live in __tests__/ai-model-slugs.test.ts. */
+    /* This site uses zero-priced models only. The live catalog and tool
+     * capability are checked in __tests__/ai-model-slugs.test.ts. */
     it("leads with a free model", () => {
         const block = modelsSrc.slice(modelsSrc.indexOf("const MODELS"), modelsSrc.indexOf("] as const"))
         const models = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1])
@@ -110,9 +107,9 @@ describe("model cascade", () => {
         expect(route).toContain("reasoning: { exclude: true }")
     })
 
-    it("has a paid fallback so a free-tier outage does not take chat down", () => {
+    it("has no billable models in its fallback cascade", () => {
         const block = modelsSrc.slice(modelsSrc.indexOf("const MODELS"), modelsSrc.indexOf("] as const"))
         const models = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1])
-        expect(models.filter((m) => !m.endsWith(":free")).length).toBeGreaterThan(0)
+        expect(models.every((m) => m.endsWith(":free") || m === "openrouter/free")).toBe(true)
     })
 })
