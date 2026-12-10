@@ -23,6 +23,7 @@ import {
     type CascadeAttempt,
 } from "@/lib/ai/chat-stream"
 import { MODELS } from "@/lib/ai/models"
+import { SITE_URL } from "@/lib/site-config"
 
 export const runtime = "nodejs"
 export const maxDuration = 60
@@ -236,72 +237,28 @@ async function callModel(
     send: (event: string, data: unknown) => void,
     withTools = true,
 ): Promise<ChatMessage & { followups?: string[] }> {
-    const res = await fetchWithFallback(messages, apiKey, withTools)
-
-    const reader = res.body?.getReader()
-    if (!reader) throw new Error("No response body from the model.")
-
-    const decoder = new TextDecoder()
-    let buffer = ""
-    // Strips the trailing FOLLOWUPS: line before any of it reaches the client.
-    const followupFilter = new FollowupStream()
-    const state = emptyStreamState()
-
-    for (;;) {
-        const { done, value } = await reader.read()
-        if (done) break
-        buffer += decoder.decode(value, { stream: true })
-
-        const lines = buffer.split("\n")
-        buffer = lines.pop() ?? ""
-
-        for (const line of lines) {
-            if (!line.startsWith("data: ")) continue
-            const payload = line.slice(6).trim()
-            if (payload === "[DONE]") continue
-
-            let parsed: unknown
-            try {
-                parsed = JSON.parse(payload)
-            } catch {
-                continue
-            }
-
-            const before = state.content
-            ingestCompletionChunk(state, parsed)
-            const added = state.content.slice(before.length)
-            if (added) {
-                const visible = followupFilter.push(added)
-                if (visible) send("text", visible)
-            }
+    const attempts: CascadeAttempt[] = []
+    for (const model of MODELS) {
+        try {
+            const res = await fetchModel(model, messages, apiKey, withTools)
+            const result = await readModelStream(res)
+            for (const chunk of result.visibleChunks) send("text", chunk)
+            return result.reply
+        } catch (err) {
+            attempts.push({ model, status: 0, body: err instanceof Error ? err.message.slice(0, 200) : "stream failed" })
         }
     }
-
-    const { tail, followups } = followupFilter.finish()
-    if (tail) send("text", tail)
-
-    const calls = [...state.toolCalls.values()].filter((c) => c.function.name)
-    return {
-        role: "assistant",
-        // The model's own transcript keeps the raw text; only the user's view is filtered.
-        content: state.content,
-        ...(calls.length ? { tool_calls: calls } : {}),
-        ...(followups.length ? { followups } : {}),
-    }
+    throw new Error(formatCascadeFailure(attempts))
 }
 
-/** Tries each model in order; a model being down or rate-limited moves to the next. */
-async function fetchWithFallback(messages: ChatMessage[], apiKey: string, withTools = true): Promise<Response> {
-    const attempts: CascadeAttempt[] = []
-
-    for (const model of MODELS) {
-        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+async function fetchModel(model: string, messages: ChatMessage[], apiKey: string, withTools: boolean): Promise<Response> {
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
             method: "POST",
             headers: {
                 Authorization: `Bearer ${apiKey}`,
                 "Content-Type": "application/json",
-                "HTTP-Referer": "https://mishalubich.com",
-                "X-Title": "MLBot - mishalubich.com",
+                "HTTP-Referer": SITE_URL,
+                "X-Title": "MLBot",
             },
             body: JSON.stringify({
                 model,
@@ -314,13 +271,59 @@ async function fetchWithFallback(messages: ChatMessage[], apiKey: string, withTo
                 max_tokens: LIMITS.maxTokens,
                 temperature: 0.3,
             }),
-        })
-
-        if (res.ok && res.body) return res
-        attempts.push({ model, status: res.status, body: (await res.text()).slice(0, 200) })
+    })
+    if (!res.ok || !res.body) {
+        const body = (await res.text()).slice(0, 200)
+        throw Object.assign(new Error(body || "No response body"), { status: res.status })
     }
+    return res
+}
 
-    throw new Error(formatCascadeFailure(attempts))
+/** Buffer each provider response until it completes so failed streams can fall back cleanly. */
+async function readModelStream(res: Response): Promise<{
+    reply: ChatMessage & { followups?: string[] }
+    visibleChunks: string[]
+}> {
+    const reader = res.body?.getReader()
+    if (!reader) throw new Error("No response body from the model.")
+    const decoder = new TextDecoder()
+    let buffer = ""
+    const visibleChunks: string[] = []
+    const followupFilter = new FollowupStream()
+    const state = emptyStreamState()
+    for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split("\n")
+        buffer = lines.pop() ?? ""
+        for (const line of lines) {
+            if (!line.startsWith("data: ")) continue
+            const payload = line.slice(6).trim()
+            if (payload === "[DONE]") continue
+            let parsed: unknown
+            try { parsed = JSON.parse(payload) } catch { continue }
+            const before = state.content
+            ingestCompletionChunk(state, parsed)
+            const added = state.content.slice(before.length)
+            if (added) {
+                const visible = followupFilter.push(added)
+                if (visible) visibleChunks.push(visible)
+            }
+        }
+    }
+    const { tail, followups } = followupFilter.finish()
+    if (tail) visibleChunks.push(tail)
+    const calls = [...state.toolCalls.values()].filter((c) => c.function.name)
+    return {
+        visibleChunks,
+        reply: {
+            role: "assistant",
+            content: state.content,
+            ...(calls.length ? { tool_calls: calls } : {}),
+            ...(followups.length ? { followups } : {}),
+        },
+    }
 }
 
 /* ── Input handling ──────────────────────────────────────────────────── */

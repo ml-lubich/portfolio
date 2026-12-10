@@ -144,6 +144,15 @@ describe("route wiring", () => {
         expect(route).toContain("ingestCompletionChunk")
         expect(route).not.toMatch(/let lastError/)
     })
+
+    it("retries failed provider streams before sending buffered text to the visitor", () => {
+        const route = readFileSync(resolve(__dirname, "../app/api/chat/route.ts"), "utf8")
+        const callModel = route.slice(route.indexOf("async function callModel"), route.indexOf("async function fetchModel"))
+        expect(callModel).toContain("for (const model of MODELS)")
+        expect(callModel).toContain("await readModelStream(res)")
+        expect(callModel).toContain("catch (err)")
+        expect(callModel).toContain('for (const chunk of result.visibleChunks) send("text", chunk)')
+    })
 })
 
 describe("cascade errors", () => {
