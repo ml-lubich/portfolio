@@ -58,6 +58,9 @@ const GitHubStats = dynamic(() => import("@/components/sections/github-stats").t
 const Publications = dynamic(() => import("@/components/sections/publications").then(m => m.Publications), {
   loading: () => <SectionSkeleton />,
 })
+const Miscellaneous = dynamic(() => import("@/components/sections/miscellaneous").then(m => m.Miscellaneous), {
+  loading: () => <SectionSkeleton />,
+})
 const Contact = dynamic(() => import("@/components/sections/contact").then(m => m.Contact), {
   loading: () => <SectionSkeleton height="30vh" />,
 })
@@ -140,6 +143,9 @@ export default function Home() {
         </LazySection>
         <LazySection sectionId="research" className={`min-h-[2350px] md:min-h-[2400px] ${LAZY_SECTION_TOP}`}>
           <Publications />
+        </LazySection>
+        <LazySection sectionId="miscellaneous" className={`min-h-[500px] md:min-h-[500px] ${LAZY_SECTION_TOP}`}>
+          <Miscellaneous />
         </LazySection>
         <LazySection
           sectionId="contact"

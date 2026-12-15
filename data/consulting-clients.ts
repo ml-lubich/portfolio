@@ -131,4 +131,25 @@ export const consultingClients: ConsultingClient[] = [
         gradient: g.primaryViaSkyToAccent,
         accent: accentCycle[4],
     },
+    {
+        id: "teregon-labs",
+        name: "Teregon Labs",
+        href: "https://teregonlabs.com/",
+        summary:
+            "AI systems, support automation, and applied engineering studio — product architecture, interactive demos, case studies, and full-stack web presence.",
+        sector: "AI / Engineering",
+        impact: [
+            "Support automation & knowledge systems",
+            "Interactive product & deck experiences",
+        ],
+        deliverables: [
+            "Full-stack Next.js site and interactive Guide assistant",
+            "Case study decks and product architecture pages",
+            "Design system, typography, and Vercel deployment",
+        ],
+        tags: ["AI", "Next.js", "Automation"],
+        coverImage: "/images/projects/teregon-labs-hero.png",
+        gradient: g.primaryToCyan,
+        accent: accentCycle[0],
+    },
 ]

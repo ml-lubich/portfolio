@@ -122,6 +122,7 @@ function Avatar({
           alt={siteImageAlt ?? `${name} — website preview`}
           width={640}
           height={400}
+          unoptimized
           className="h-full w-full object-cover object-left-top"
           sizes="152px"
         />
@@ -136,6 +137,7 @@ function Avatar({
           alt={avatarAlt ?? name}
           width={128}
           height={128}
+          unoptimized
           className="h-full w-full object-cover"
           sizes="64px"
         />
