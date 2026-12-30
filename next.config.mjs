@@ -84,7 +84,7 @@ const nextConfig = {
   // Cache static assets aggressively & add security/SEO headers
   headers: async () => [
     {
-      source: "/:all*(svg|jpg|png|webp|avif|woff2|woff)",
+      source: "/:all*(svg|jpg|jpeg|gif|png|webp|avif|ico|woff2|woff|ttf)",
       headers: [
         { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
       ],

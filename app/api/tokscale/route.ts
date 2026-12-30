@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse(isLight ? recolorForLightTheme(stripped) : stripped, {
       headers: {
         "Content-Type": "image/svg+xml",
-        "Cache-Control": "public, max-age=900, stale-while-revalidate=3600",
+        "Cache-Control": "public, max-age=900, s-maxage=1800, stale-while-revalidate=3600",
       },
     })
   } catch {

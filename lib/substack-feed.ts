@@ -31,7 +31,10 @@ export function parseSubstackFeed(xml: string, limit = 12): SubstackPost[] {
 /** Live feed, cached an hour. Substack down → the hand-kept LATEST_POST, logged. */
 export async function getSubstackPosts(): Promise<SubstackPost[]> {
   try {
-    const res = await fetch(SUBSTACK_FEED_URL, { next: { revalidate: 3600 } })
+    const res = await fetch(SUBSTACK_FEED_URL, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(3000),
+    })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const posts = parseSubstackFeed(await res.text())
     if (posts.length) return posts

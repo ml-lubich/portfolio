@@ -109,7 +109,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }))
 
   /* ── Blog posts — highest-value pages for SEO ─────────────── */
-  const blogPages: MetadataRoute.Sitemap = blogPosts
+  const blogPages: MetadataRoute.Sitemap = [...blogPosts]
     .sort((a, b) => getBlogDateEpochMs(b.date) - getBlogDateEpochMs(a.date))
     .map((post) => ({
       url: `${SITE_URL}/blog/${post.slug}`,

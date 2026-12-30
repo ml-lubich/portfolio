@@ -168,11 +168,8 @@ function toContributions(raw: unknown): ContributionsPayload | null {
 
 /* ── Events: pages that fail are skipped, not fatal ──────────── */
 async function collectEvents(pages: Response[]): Promise<GitHubEvent[]> {
-  const events: GitHubEvent[] = []
-  for (const res of pages) {
-    if (res.ok) events.push(...toEvents(await res.json()))
-  }
-  return events
+  const bodies = await Promise.all(pages.filter((res) => res.ok).map((res) => res.json()))
+  return bodies.flatMap(toEvents)
 }
 
 export async function GET() {

@@ -19,6 +19,7 @@ export function proxy(request: NextRequest) {
 
   if (
     pathname.startsWith("/_next/") ||
+    pathname.startsWith("/api/") ||
     pathname.startsWith("/media/") ||
     pathname.startsWith("/images/") ||
     pathname.startsWith("/fonts/") ||
@@ -49,6 +50,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|media/|images/|fonts/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webm|mp4|woff2?|ttf|txt|xml|json)$).*)",
+    "/((?!_next/static|_next/image|api/|favicon.ico|media/|images/|fonts/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webm|mp4|woff2?|ttf|txt|xml|json)$).*)",
   ],
 }
