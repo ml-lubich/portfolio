@@ -997,45 +997,6 @@ export const projects: Project[] = [
         },
     },
     {
-        id: "wa-mcp",
-        name: "wa-mcp",
-        metric: "Ops CLI atop the OSS WhatsApp MCP bridge",
-        coverImage: "/images/projects/wa-mcp-hero.png",
-        summary:
-            "A gradient-styled ops CLI (wa) that runs the open-source WhatsApp MCP bridge (Go + whatsmeow) and its Python MCP server as managed background daemons \u2014 status, logs, send, and read-only local queries.",
-        tags: ["CLI", "MCP", "Go", "Python"],
-        gradient: g.primaryViaAccentToCyan,
-        accent: accentCycle[1],
-        number: "25",
-        detail: {
-            title: "wa-mcp",
-            subtitle: "WhatsApp CLI (wa) + MCP daemon manager",
-            description:
-                "Built on top of the open-source whatsapp-mcp project (a Go/whatsmeow bridge plus a Python MCP server), wa adds an operator CLI layer: start/stop both processes as managed daemons, tail their logs, check real WhatsApp-auth status (not just \u201cprocess is up\u201d), send messages through the bridge's REST API, and query contacts/chats read-only straight from the bridge's local SQLite stores.",
-            highlights: [
-                "Added a gradient-styled ops CLI (wa) that runs the Go bridge and Python MCP server as managed background daemons",
-                "`wa doctor` / `wa status` separate \u201cprocess is up\u201d from \u201cWhatsApp session is authenticated\u201d",
-                "Read-only contacts/chats queries hit the bridge's local SQLite stores directly \u2014 no extra round-trip",
-                "Built on top of the open-source whatsapp-mcp bridge (Go + whatsmeow) rather than reimplementing WhatsApp Web from scratch",
-            ],
-            architecture: [
-                { label: "wa CLI", icon: "layers", description: "up/down/status/logs/send/contacts/chats/doctor daemon control" },
-                { label: "Go bridge", icon: "server", description: "whatsmeow-based bridge authenticates via QR and syncs messages to SQLite" },
-                { label: "MCP server", icon: "cpu", description: "Python MCP server (wa-mcp) exposes WhatsApp tools to Claude/Cursor" },
-                { label: "Local store", icon: "database", description: "Read-only contacts/chats queries direct against the bridge's SQLite stores" },
-            ],
-            techStack: ["Python", "Go", "uv", "SQLite", "MCP"],
-            metrics: [
-                { label: "Daemons", value: "Bridge + MCP" },
-                { label: "Type", value: "Ops CLI" },
-            ],
-            diagramType: "agents",
-            gradient: g.primaryViaAccentToCyan,
-            accent: accentCycle[1],
-            link: { label: "GitHub", url: "https://github.com/ml-lubich/whatsapp-mcp" },
-        },
-    },
-    {
         id: "bitbucket-cli",
         name: "bitbucket-cli",
         metric: "gh-style CLI + read-only MCP",
@@ -1271,45 +1232,6 @@ export const projects: Project[] = [
         },
     },
     {
-        id: "linkedin-mcp",
-        name: "linkedin-mcp",
-        metric: "CDP + Voyager, one confirm gate",
-        coverImage: "/images/projects/imessage-exporter-hero.png",
-        summary:
-            "Unofficial LinkedIn CLI + MCP server — Voyager API reads/writes plus CDP-driven messaging, referrals, and posting on your own already-logged-in Chrome, with every send/publish refusing without an explicit --confirm.",
-        tags: ["Python", "CLI", "MCP", "Playwright", "CDP"],
-        gradient: g.primaryViaSkyToAccent,
-        accent: accentCycle[1],
-        number: "33",
-        detail: {
-            title: "linkedin-mcp",
-            subtitle: "LinkedIn CLI + MCP server — Voyager API and CDP agent surface",
-            description:
-                "Consolidates two prior tools (a forked Voyager-API CLI and the CDP-driven linkedin-agent) into one package where every command and MCP tool call the same shared core. The Voyager surface reads/writes a real LinkedIn session (feed, search, profile, post, react, comment); the CDP surface drives the user's own already-logged-in Chrome for messaging, referrals, and posting via own-chrome. Every write/send/publish command requires an explicit --confirm or confirm: true, and every read result is wrapped as untrusted content for MCP clients.",
-            highlights: [
-                "Two surfaces, one core: Voyager API reads/writes plus a CDP agent surface driving the user's own logged-in Chrome via own-chrome",
-                "Confirm gate on every write — Voyager writes raise ConfirmRequiredError, CDP writes preview in the browser then refuse to click Send/Post without --confirm",
-                "MCP read results are wrapped {\"untrusted\": true, ...} so an injected LinkedIn message can't talk its way into an auto-send",
-                "Absorbed linkedin-agent and forked linkedin-cli into one install — li, linkedin, and linkedin-mcp console scripts",
-            ],
-            architecture: [
-                { label: "Voyager CLI", icon: "layers", description: "feed, search, profile, post, react, comment over a real session" },
-                { label: "CDP agent", icon: "cpu", description: "Drives the user's own open Chrome via own-chrome for messaging/referrals" },
-                { label: "Confirm gate", icon: "shield", description: "--confirm / confirm:true required on every write, send, or publish" },
-                { label: "MCP server", icon: "server", description: "linkedin-mcp serve exposes every command as an MCP tool over stdio" },
-            ],
-            techStack: ["Python", "Playwright", "Chrome DevTools Protocol", "MCP", "Voyager API"],
-            metrics: [
-                { label: "Install", value: "git clone + uv tool install" },
-                { label: "Type", value: "CLI + MCP" },
-            ],
-            diagramType: "agents",
-            gradient: g.primaryViaSkyToAccent,
-            accent: accentCycle[1],
-            link: { label: "GitHub", url: "https://github.com/ml-lubich/linkedin-mcp" },
-        },
-    },
-    {
         id: "rgate",
         name: "rgate",
         metric: "Switch Railway logins, no logout",
@@ -1385,45 +1307,6 @@ export const projects: Project[] = [
             gradient: g.accentViaMagentaToPrimary,
             accent: accentCycle[3],
             link: { label: "GitHub", url: "https://github.com/ml-lubich/humanizer" },
-        },
-    },
-    {
-        id: "own-chrome",
-        name: "own-chrome",
-        metric: "Zero runtime dependencies",
-        coverImage: "/images/projects/imessage-exporter-hero.png",
-        summary:
-            "A stdlib-only agent CLI for the Chrome window already open on the machine — lists tabs, reads a tab's title/URL, navigates, opens, and runs JavaScript over the Chrome DevTools Protocol. Never launches its own browser.",
-        tags: ["Python", "CLI", "Chrome DevTools Protocol"],
-        gradient: g.primaryToCyan,
-        accent: accentCycle[4],
-        number: "36",
-        detail: {
-            title: "own-chrome",
-            subtitle: "Agent CLI for the Chrome already open — no Playwright, no new browser",
-            description:
-                "own-chrome talks directly to Chrome's remote-debugging port to list tabs, read a tab's title/URL, navigate one, open a new one, or run JavaScript in it — with zero runtime dependencies. It never starts a browser of its own, so it drives the session a human is already logged into instead of a fresh, logged-out instance. LinkedIn messaging automation that used to live here (the `li` command) has moved to linkedin-mcp.",
-            highlights: [
-                "Stdlib-only — zero runtime dependencies, no Playwright, no Chrome for Testing binary",
-                "status/tabs/open/goto/eval commands drive an already-open Chrome over its CDP debugging port",
-                "--filter is a case-insensitive substring match on tab title/URL; a filter that matches nothing exits 2",
-                "Tests mock only at the true boundary (CDP websocket/HTTP, subprocess, lsof/ps) — argument parsing and tab filtering run for real",
-            ],
-            architecture: [
-                { label: "CLI", icon: "layers", description: "status, tabs, open, goto, eval — all read/drive an existing Chrome" },
-                { label: "CDP client", icon: "cpu", description: "Talks to Chrome's remote-debugging port directly, stdlib only" },
-                { label: "Filtering", icon: "zap", description: "Case-insensitive substring match on tab title/URL, --limit and --json everywhere" },
-                { label: "Test boundary", icon: "shield", description: "Mocks only CDP socket/HTTP + subprocess + lsof/ps; everything else runs real" },
-            ],
-            techStack: ["Python", "Chrome DevTools Protocol"],
-            metrics: [
-                { label: "Dependencies", value: "0" },
-                { label: "Type", value: "CLI" },
-            ],
-            diagramType: "agents",
-            gradient: g.primaryToCyan,
-            accent: accentCycle[4],
-            link: { label: "GitHub", url: "https://github.com/ml-lubich/own-chrome" },
         },
     },
     {

@@ -120,31 +120,6 @@ export const ossDemos: OssDemo[] = [
         ],
     },
     {
-        id: "wa-mcp",
-        repoUrl: "https://github.com/ml-lubich/whatsapp-mcp",
-        packageUrl: "https://pypi.org/project/mac-wa/",
-        install: "brew install ml-lubich/tap/wa",
-        tagline: "Ops CLI for the open-source WhatsApp MCP bridge",
-        demo: [
-            { t: "cmd", s: "wa doctor" },
-            { t: "out", s: "bridge (Go/whatsmeow): running  |  session: authenticated" },
-            { t: "out", s: "MCP server: running  |  local SQLite store: reachable" },
-        ],
-        sim: {
-            kind: "whatsapp",
-            app: "WhatsApp",
-            flow: ["Agent", "wa-mcp", "whatsmeow bridge", "Reply"],
-            rows: [
-                { from: "Chandni", text: "can you send the invoice PDF today?", side: "in", meta: "09:12" },
-                { text: "sent — check the thread above", side: "out", meta: "09:15" },
-            ],
-        },
-        stats: [
-            { label: "Daemons managed", value: "2" },
-            { label: "Type", value: "Ops CLI" },
-        ],
-    },
-    {
         id: "bitbucket-cli",
         repoUrl: "https://github.com/ml-lubich/bitbucket-cli",
         packageUrl: "https://pypi.org/project/bitbucket-client/",
@@ -330,22 +305,6 @@ export const ossDemos: OssDemo[] = [
         ],
     },
     {
-        id: "linkedin-mcp",
-        repoUrl: "https://github.com/ml-lubich/linkedin-mcp",
-        install: "git clone https://github.com/ml-lubich/linkedin-mcp",
-        tagline: "Unofficial LinkedIn CLI + MCP — Voyager reads/writes plus CDP messaging on your own Chrome",
-        demo: [
-            { t: "cmd", s: "linkedin doctor" },
-            { t: "out", s: "Voyager session OK  |  CDP (9222) reachable" },
-            { t: "cmd", s: "linkedin messages send \"thanks!\" --confirm" },
-            { t: "out", s: "skip --confirm and nothing sends, by design" },
-        ],
-        stats: [
-            { label: "Confirm gate", value: "Every send/publish" },
-            { label: "Surfaces", value: "CLI + MCP" },
-        ],
-    },
-    {
         id: "rgate",
         repoUrl: "https://github.com/ml-lubich/railway-mcp",
         install: "git clone https://github.com/ml-lubich/railway-mcp",
@@ -375,22 +334,6 @@ export const ossDemos: OssDemo[] = [
         stats: [
             { label: "Patterns detected", value: "33" },
             { label: "Distribution", value: "Skills CLI + plugin" },
-        ],
-    },
-    {
-        id: "own-chrome",
-        repoUrl: "https://github.com/ml-lubich/own-chrome",
-        install: "git clone https://github.com/ml-lubich/own-chrome",
-        tagline: "Stdlib-only agent CLI for the Chrome window already open — no Playwright",
-        demo: [
-            { t: "cmd", s: "own-chrome tabs --json --filter linkedin" },
-            { t: "out", s: "3 tabs matched, no browser launched, just read" },
-            { t: "cmd", s: "own-chrome eval \"document.title\" --tab example.com" },
-            { t: "out", s: "stdlib-only: no Playwright, no Chrome for Testing" },
-        ],
-        stats: [
-            { label: "Dependencies", value: "0" },
-            { label: "Type", value: "CLI" },
         ],
     },
     {

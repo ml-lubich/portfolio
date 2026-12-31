@@ -28,7 +28,6 @@ describe("ossAgentTools", () => {
       "linkedin",
       "rgate",
       "humanizer",
-      "own-chrome",
       "callgen",
     ])
   })

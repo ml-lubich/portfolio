@@ -14,7 +14,6 @@ import { projects } from "@/data/projects"
 const ALLOWED_PUBLIC_IDS = new Set([
   "zero-grep",
   "pyosascript",
-  "wa-mcp",
   "bitbucket-cli",
   "twig",
   "confluence-cli",
@@ -26,10 +25,8 @@ const ALLOWED_PUBLIC_IDS = new Set([
   "imessage-exporter",
   "synthdata-forge",
   "multimodal-captcha-solver",
-  "linkedin-mcp",
   "rgate",
   "humanizer",
-  "own-chrome",
   "callgen",
   "taag-cli",
 ])
@@ -200,7 +197,7 @@ describe("oss-demos install commands + package links", () => {
     const block = ossInstallAll()
     expect(block).toMatch(/^brew install /m)
     expect(block).toMatch(/^pip install /m)
-    expect(block).toContain("ml-lubich/tap/{zero-grep,taag,wa")
+    expect(block).toContain("ml-lubich/tap/{zero-grep,taag,bitbucket-client")
     expect(block).toContain("jenkins-mcp-cli")
     expect(block).toContain("twig-cli")
     expect(block).toContain("pdfify-md")

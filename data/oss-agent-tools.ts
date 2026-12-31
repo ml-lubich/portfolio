@@ -39,11 +39,6 @@ const META: Record<string, { displayName: string; description: string; tag: stri
     description: "Type-safe Python bindings & CLI for macOS AppleScript & JXA",
     tag: "macOS · Py",
   },
-  "wa-mcp": {
-    displayName: "wa",
-    description: "WhatsApp CLI + MCP · local bridge",
-    tag: "Go · Py",
-  },
   "bitbucket-cli": {
     displayName: "bb",
     description: "gh-style Bitbucket CLI + read-only MCP",
@@ -84,11 +79,6 @@ const META: Record<string, { displayName: string; description: string; tag: stri
     description: "Model-tiered ruleset · Claude Code plugin marketplace",
     tag: "ruleset",
   },
-  "linkedin-mcp": {
-    displayName: "linkedin",
-    description: "LinkedIn CLI + MCP · Voyager API + CDP Chrome",
-    tag: "Py",
-  },
   rgate: {
     displayName: "rgate",
     description: "Switch Railway CLI logins · CLI + MCP",
@@ -98,11 +88,6 @@ const META: Record<string, { displayName: string; description: string; tag: stri
     displayName: "humanizer",
     description: "Strips AI-writing tells · Claude Code skill",
     tag: "skill",
-  },
-  "own-chrome": {
-    displayName: "own-chrome",
-    description: "Drives your open Chrome · stdlib-only CDP",
-    tag: "Py",
   },
   callgen: {
     displayName: "callgen",
@@ -114,7 +99,6 @@ const META: Record<string, { displayName: string; description: string; tag: stri
 const ORDER = [
   "zero-grep",
   "taag-cli",
-  "wa-mcp",
   "bitbucket-cli",
   "confluence-cli",
   "pdfify-md",
@@ -123,10 +107,8 @@ const ORDER = [
   "like-fable",
   "vgate",
   "claude-tiers",
-  "linkedin-mcp",
   "rgate",
   "humanizer",
-  "own-chrome",
   "callgen",
 ] as const
 
